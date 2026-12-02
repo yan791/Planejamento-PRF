@@ -1,0 +1,396 @@
+{
+  "_doc": "% de cobrança de cada assunto dentro da disciplina (CEBRASPE área policial). missao_prf = prioridade pela missão do órgão. prova_2018 = o que caiu na prova PRF 2018. 0.9 significa '<1%'",
+  "disciplinas": [
+    {
+      "disciplina": "Legislação da PRF (CTB)",
+      "amostra": "350 questões CEBRASPE, 2010–2020",
+      "assuntos": [
+        {
+          "assunto": "Resoluções do CONTRAN",
+          "pct": 20.86,
+          "missao_prf": false
+        },
+        {
+          "assunto": "Infrações, penalidades e medidas administrativas",
+          "pct": 19.71,
+          "missao_prf": false
+        },
+        {
+          "assunto": "Normas gerais de circulação e conduta",
+          "pct": 15.43,
+          "missao_prf": false
+        },
+        {
+          "assunto": "Crimes de trânsito",
+          "pct": 13.14,
+          "missao_prf": false
+        },
+        {
+          "assunto": "Veículos: classificação, registro e licenciamento",
+          "pct": 6,
+          "missao_prf": false
+        },
+        {
+          "assunto": "Sistema Nacional de Trânsito",
+          "pct": 5.71,
+          "missao_prf": false
+        },
+        {
+          "assunto": "Habilitação",
+          "pct": 4.57,
+          "missao_prf": false
+        },
+        {
+          "assunto": "Processo administrativo do CTB",
+          "pct": 2.86,
+          "missao_prf": false
+        },
+        {
+          "assunto": "Cidadão e educação para o trânsito",
+          "pct": 2.57,
+          "missao_prf": false
+        },
+        {
+          "assunto": "Conceitos e definições (Anexo I)",
+          "pct": 2.29,
+          "missao_prf": false
+        },
+        {
+          "assunto": "Pedestres e veículos não motorizados",
+          "pct": 1.71,
+          "missao_prf": false
+        },
+        {
+          "assunto": "Escolares e motofrete",
+          "pct": 1.43,
+          "missao_prf": false
+        },
+        {
+          "assunto": "Sinalização (Anexo II)",
+          "pct": 1.14,
+          "missao_prf": false
+        },
+        {
+          "assunto": "Motoristas profissionais",
+          "pct": 1.14,
+          "missao_prf": false
+        },
+        {
+          "assunto": "Engenharia, fiscalização e policiamento",
+          "pct": 0.29,
+          "missao_prf": false
+        }
+      ],
+      "prova_2018": "Resoluções do CONTRAN foram quase metade dos itens da disciplina (15 itens). Depois vieram infrações, penalidades e Sistema Nacional de Trânsito.",
+      "observacao": null
+    },
+    {
+      "disciplina": "Português",
+      "amostra": "994 questões CEBRASPE área policial, 5 anos",
+      "assuntos": [
+        {
+          "assunto": "Interpretação de textos",
+          "pct": 42.96,
+          "missao_prf": false
+        },
+        {
+          "assunto": "Pontuação (87% sobre vírgula)",
+          "pct": 11.47,
+          "missao_prf": false
+        },
+        {
+          "assunto": "Regência nominal e verbal",
+          "pct": 7.14,
+          "missao_prf": false
+        },
+        {
+          "assunto": "Classes e formação de palavras",
+          "pct": 7.04,
+          "missao_prf": false
+        },
+        {
+          "assunto": "Ortografia, acentuação e crase",
+          "pct": 7.04,
+          "missao_prf": false
+        },
+        {
+          "assunto": "Concordância e vozes verbais",
+          "pct": 5.53,
+          "missao_prf": false
+        },
+        {
+          "assunto": "Termos da oração",
+          "pct": 3.52,
+          "missao_prf": false
+        },
+        {
+          "assunto": "Tipologia textual",
+          "pct": 3.22,
+          "missao_prf": false
+        },
+        {
+          "assunto": "Coordenação e subordinação",
+          "pct": 3.12,
+          "missao_prf": false
+        },
+        {
+          "assunto": "Tempos e modos verbais",
+          "pct": 2.92,
+          "missao_prf": false
+        },
+        {
+          "assunto": "Palavras «se», «que» e «como»",
+          "pct": 2.41,
+          "missao_prf": false
+        },
+        {
+          "assunto": "Colocação pronominal",
+          "pct": 2.31,
+          "missao_prf": false
+        }
+      ],
+      "prova_2018": "Interpretação e reescrita/substituição de trechos somaram 55% da disciplina. Conjunções e pontuação também tiveram peso.",
+      "observacao": null
+    },
+    {
+      "disciplina": "Direito Constitucional",
+      "amostra": "CEBRASPE área policial",
+      "assuntos": [
+        {
+          "assunto": "Direitos e deveres individuais e coletivos; remédios",
+          "pct": 30.08,
+          "missao_prf": false
+        },
+        {
+          "assunto": "Defesa do Estado; segurança pública (art. 144); PRF",
+          "pct": 19.92,
+          "missao_prf": true
+        },
+        {
+          "assunto": "Ordem social",
+          "pct": 17.48,
+          "missao_prf": false
+        },
+        {
+          "assunto": "Poder Executivo",
+          "pct": 8.94,
+          "missao_prf": false
+        },
+        {
+          "assunto": "Reforma e emendas à Constituição",
+          "pct": 6.5,
+          "missao_prf": false
+        },
+        {
+          "assunto": "Poder constituinte",
+          "pct": 4.88,
+          "missao_prf": false
+        },
+        {
+          "assunto": "União: bens e competências (arts. 20 a 24)",
+          "pct": 4.47,
+          "missao_prf": false
+        },
+        {
+          "assunto": "Nacionalidade",
+          "pct": 3.66,
+          "missao_prf": false
+        },
+        {
+          "assunto": "Direitos políticos",
+          "pct": 3.66,
+          "missao_prf": false
+        },
+        {
+          "assunto": "Direitos sociais",
+          "pct": 0.9,
+          "missao_prf": false
+        }
+      ],
+      "prova_2018": "O art. 5º foi quase 60% dos itens. O art. 144 teve 2 dos 7 itens.",
+      "observacao": "Direitos sociais aparece como «menos de 1%» na fonte."
+    },
+    {
+      "disciplina": "Direito Administrativo",
+      "amostra": "CEBRASPE área policial",
+      "assuntos": [
+        {
+          "assunto": "Lei 8.112/90; cargo, emprego e função",
+          "pct": 25.45,
+          "missao_prf": false
+        },
+        {
+          "assunto": "Poderes administrativos; uso e abuso",
+          "pct": 20,
+          "missao_prf": true
+        },
+        {
+          "assunto": "Agentes públicos",
+          "pct": 13.64,
+          "missao_prf": false
+        },
+        {
+          "assunto": "Organização administrativa",
+          "pct": 12.73,
+          "missao_prf": false
+        },
+        {
+          "assunto": "Responsabilidade civil do Estado",
+          "pct": 8.64,
+          "missao_prf": true
+        },
+        {
+          "assunto": "Ato administrativo",
+          "pct": 6.82,
+          "missao_prf": false
+        },
+        {
+          "assunto": "Regime jurídico e princípios",
+          "pct": 5.45,
+          "missao_prf": false
+        }
+      ],
+      "prova_2018": "Nenhum assunto predominou: cada item cobrou um tópico diferente.",
+      "observacao": null
+    },
+    {
+      "disciplina": "Raciocínio Lógico + Matemática",
+      "amostra": "Matemática: 25 questões CEBRASPE área policial, 2015–2020",
+      "assuntos": [
+        {
+          "assunto": "Probabilidade e estatística",
+          "pct": 36,
+          "missao_prf": false
+        },
+        {
+          "assunto": "Contagem e análise combinatória",
+          "pct": 22,
+          "missao_prf": false
+        },
+        {
+          "assunto": "Geometria",
+          "pct": 12,
+          "missao_prf": false
+        },
+        {
+          "assunto": "Funções",
+          "pct": 12,
+          "missao_prf": false
+        },
+        {
+          "assunto": "Sequências, PA e PG",
+          "pct": 8,
+          "missao_prf": false
+        },
+        {
+          "assunto": "Aritmética básica",
+          "pct": 4,
+          "missao_prf": false
+        },
+        {
+          "assunto": "Teoria dos conjuntos",
+          "pct": 4,
+          "missao_prf": false
+        },
+        {
+          "assunto": "Sistemas lineares",
+          "pct": 2,
+          "missao_prf": false
+        }
+      ],
+      "prova_2018": "8 itens: 6 de lógica (3 de projeções bidimensionais, 3 de sequências) e 2 de matemática (funções exponenciais).",
+      "observacao": "A fonte não traz ranking separado para a parte de lógica."
+    },
+    {
+      "disciplina": "Informática",
+      "amostra": "266 questões CEBRASPE área policial, 10 anos",
+      "assuntos": [
+        {
+          "assunto": "Internet e intranet",
+          "pct": 25.94,
+          "missao_prf": false
+        },
+        {
+          "assunto": "Segurança (vírus, phishing) e nuvem",
+          "pct": 20.68,
+          "missao_prf": false
+        },
+        {
+          "assunto": "Windows",
+          "pct": 15.41,
+          "missao_prf": false
+        },
+        {
+          "assunto": "Busca, redes sociais e colaboração",
+          "pct": 13.53,
+          "missao_prf": false
+        },
+        {
+          "assunto": "Big data e inteligência artificial",
+          "pct": 10.15,
+          "missao_prf": false
+        },
+        {
+          "assunto": "Navegadores",
+          "pct": 6.77,
+          "missao_prf": false
+        },
+        {
+          "assunto": "Correio eletrônico",
+          "pct": 5.26,
+          "missao_prf": false
+        },
+        {
+          "assunto": "Acesso remoto, transferência, IoT",
+          "pct": 2.26,
+          "missao_prf": false
+        }
+      ],
+      "prova_2018": "Internet foi o assunto mais recorrente; os demais tiveram cobrança uniforme.",
+      "observacao": null
+    },
+    {
+      "disciplina": "Ética no Serviço Público",
+      "amostra": "175 questões CEBRASPE (policial, judiciário e executivo), 5 anos",
+      "assuntos": [
+        {
+          "assunto": "Ética no setor público",
+          "pct": 36.6,
+          "missao_prf": false
+        },
+        {
+          "assunto": "Acesso à informação (Lei 12.527/11)",
+          "pct": 33.1,
+          "missao_prf": false
+        },
+        {
+          "assunto": "Teoria da ética",
+          "pct": 24.6,
+          "missao_prf": false
+        },
+        {
+          "assunto": "Decreto 6.029/07 (Sistema de Gestão da Ética)",
+          "pct": 4,
+          "missao_prf": false
+        },
+        {
+          "assunto": "Código de Conduta da Alta Administração",
+          "pct": 1.1,
+          "missao_prf": false
+        },
+        {
+          "assunto": "Conflito de interesses e nepotismo",
+          "pct": 0.6,
+          "missao_prf": false
+        },
+        {
+          "assunto": "Governança pública (Decreto 9.203/17)",
+          "pct": 0,
+          "missao_prf": false
+        }
+      ],
+      "prova_2018": "4 itens, todos sobre o Código de Ética do Servidor (Decreto 1.171/94).",
+      "observacao": null
+    }
+  ]
+}

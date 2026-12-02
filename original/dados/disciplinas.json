@@ -1,0 +1,68 @@
+{
+  "_doc": "h = horas/semana no ciclo inicial; h2 = horas/semana após migrar para o ciclo secundário",
+  "disciplinas": {
+    "leg": {
+      "n": "Legislação da PRF",
+      "s": "CTB + normas",
+      "c": "c-leg",
+      "h": 10,
+      "h2": 8
+    },
+    "dc": {
+      "n": "Direito Constitucional",
+      "s": "CF/88",
+      "c": "c-dc",
+      "h": 7,
+      "h2": 6
+    },
+    "da": {
+      "n": "Direito Administrativo",
+      "s": "8.112 · 14.133 · 8.429",
+      "c": "c-da",
+      "h": 7,
+      "h2": 6
+    },
+    "pt": {
+      "n": "Português",
+      "s": "interpretação + gramática",
+      "c": "c-pt",
+      "h": 6,
+      "h2": 5
+    },
+    "rl": {
+      "n": "Raciocínio Lógico + Mat.",
+      "s": "lógica + básica",
+      "c": "c-rl",
+      "h": 6,
+      "h2": 5
+    },
+    "in": {
+      "n": "Informática",
+      "s": "questões",
+      "c": "c-in",
+      "h": 6,
+      "h2": 4
+    },
+    "arq": {
+      "n": "Arquivologia",
+      "s": "",
+      "c": "c-arq",
+      "h": 0,
+      "h2": 3
+    },
+    "adm": {
+      "n": "Noções de Administração",
+      "s": "",
+      "c": "c-adm",
+      "h": 0,
+      "h2": 3
+    },
+    "et": {
+      "n": "Ética no Serviço Público",
+      "s": "",
+      "c": "c-et",
+      "h": 0,
+      "h2": 2
+    }
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "_doc": "6 blocos de 1 h por dia; valores são chaves de disciplinas.json",
+  "dias": [
+    {
+      "dia": "Seg",
+      "blocos": [
+        "leg",
+        "pt",
+        "dc",
+        "rl",
+        "da",
+        "in"
+      ]
+    },
+    {
+      "dia": "Ter",
+      "blocos": [
+        "leg",
+        "rl",
+        "da",
+        "pt",
+        "dc",
+        "leg"
+      ]
+    },
+    {
+      "dia": "Qua",
+      "blocos": [
+        "dc",
+        "in",
+        "leg",
+        "pt",
+        "da",
+        "rl"
+      ]
+    },
+    {
+      "dia": "Qui",
+      "blocos": [
+        "leg",
+        "in",
+        "dc",
+        "rl",
+        "da",
+        "leg"
+      ]
+    },
+    {
+      "dia": "Sex",
+      "blocos": [
+        "da",
+        "pt",
+        "leg",
+        "in",
+        "dc",
+        "rl"
+      ]
+    },
+    {
+      "dia": "Sáb",
+      "blocos": [
+        "leg",
+        "dc",
+        "pt",
+        "da",
+        "leg",
+        "in"
+      ]
+    },
+    {
+      "dia": "Dom",
+      "blocos": [
+        "rl",
+        "in",
+        "da",
+        "dc",
+        "leg",
+        "pt"
+      ]
+    }
+  ]
+}

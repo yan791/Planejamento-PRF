@@ -1,0 +1,18 @@
+{
+  "_doc": "Dias após a conclusão do PDF para cada revisão (intervalos 7,15,30,30,60 acumulados)",
+  "offsets_dias": [
+    7,
+    22,
+    52,
+    82,
+    142
+  ],
+  "rotulos": [
+    "Rev 1 (7d)",
+    "Rev 2 (15d)",
+    "Rev 3 (30d)",
+    "Rev 4 (30d)",
+    "Rev 5 (60d)"
+  ],
+  "alerta_proximos_dias": 3
+}

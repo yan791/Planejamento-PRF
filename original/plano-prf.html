@@ -1,0 +1,925 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,"Segoe UI",sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
+<!-- Substituto local do banco do claude.ai: guarda aulas, erros e assuntos no localStorage do navegador. -->
+<script>
+(function(){
+  if (window.claude && typeof window.claude.use === "function") return;
+  var KEY = "plano-prf-db";
+  function load(){ try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
+  function save(s){ try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
+  var store = load(), subs = {};
+  function clone(o){ return JSON.parse(JSON.stringify(o)); }
+  function snap(c){
+    var col = store[c] || {};
+    return { docs: Object.keys(col).map(function(id){ var d = clone(col[id]); return { id: id, exists: true, data: function(){ return d; } }; }),
+             metadata: { fromCache: false, hasPendingWrites: false } };
+  }
+  function emit(c){ setTimeout(function(){ (subs[c] || []).forEach(function(f){ f(snap(c)); }); }, 0); }
+  function rid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  function merge(a, b){
+    for (var k in b) {
+      var x = b[k];
+      if (x && typeof x === "object" && !Array.isArray(x) && a[k] && typeof a[k] === "object" && !Array.isArray(a[k])) merge(a[k], x);
+      else a[k] = x;
+    }
+    return a;
+  }
+  var db = { collection: function(c){
+    function ref(id){
+      return { id: id,
+        set: function(d){ store[c] = store[c] || {}; store[c][id] = clone(d); save(store); emit(c); return Promise.resolve(); },
+        update: function(d){ if (!store[c] || !store[c][id]) return Promise.reject({ code: "invalid_argument", message: "documento não existe" });
+          merge(store[c][id], clone(d)); save(store); emit(c); return Promise.resolve(); },
+        "delete": function(){ if (store[c]) delete store[c][id]; save(store); emit(c); return Promise.resolve(); } };
+    }
+    return {
+      doc: function(id){ return ref(id || rid()); },
+      add: function(d){ var r = ref(rid()); return r.set(d).then(function(){ return r; }); },
+      onSnapshot: function(next){
+        (subs[c] = subs[c] || []).push(next);
+        setTimeout(function(){ next(snap(c)); }, 0);
+        return function(){ subs[c] = (subs[c] || []).filter(function(f){ return f !== next; }); };
+      }
+    };
+  } };
+  window.claude = { use: function(name){ return Promise.resolve(name === "db" ? db : null); } };
+})();
+</script>
+<title>Plano PRF Administrativo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: faixa de cabeçalho estreita com abas; conteúdo em coluna única de leitura (~72ch), tabelas largas roláveis */
+:root{
+  --bg:#f5f6f8; --surface:#ffffff; --fg:#17202e; --muted:#5a6577; --line:#dde1e8;
+  --ink:#1d2a44; --accent:#d99a00; --accent-soft:#fff3cf; --accent-fg:#5c4100;
+  --ok:#1f7a4d; --ok-soft:#e1f3e9; --warn:#b4561b; --warn-soft:#fbe9dc; --bad:#b3261e; --bad-soft:#fbe2e0; --soon:#1f5fb3; --soon-soft:#e1ecfb;
+  --display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#10141c; --surface:#171d28; --fg:#e6e9ef; --muted:#9aa4b5; --line:#2a3242;
+  --ink:#0b0f16; --accent:#f2b630; --accent-soft:#3a2f12; --accent-fg:#f7d27a;
+  --ok:#5cc58d; --ok-soft:#173326; --warn:#ef9a5f; --warn-soft:#3a2416; --bad:#f08a83; --bad-soft:#3d1c1a; --soon:#8ab4f2; --soon-soft:#16263d; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10141c; --surface:#171d28; --fg:#e6e9ef; --muted:#9aa4b5; --line:#2a3242;
+  --ink:#0b0f16; --accent:#f2b630; --accent-soft:#3a2f12; --accent-fg:#f7d27a;
+  --ok:#5cc58d; --ok-soft:#173326; --warn:#ef9a5f; --warn-soft:#3a2416; --bad:#f08a83; --bad-soft:#3d1c1a; --soon:#8ab4f2; --soon-soft:#16263d; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.55}
+header.top{background:var(--ink);color:#f3f5f9;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:22px 0}
+.wrap{max-width:1040px;margin:0 auto}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(26px,4.5vw,38px);margin:6px 0 4px;letter-spacing:-.01em;text-wrap:balance}
+.sub{color:#b9c2d3;margin:0 0 18px;max-width:68ch}
+.stripe{height:6px;background:repeating-linear-gradient(90deg,var(--accent) 0 38px,transparent 38px 62px)}
+nav.tabs{display:flex;gap:4px;overflow-x:auto}
+nav.tabs a{color:#cfd6e3;text-decoration:none;padding:10px 14px;border-radius:8px 8px 0 0;font-weight:600;font-size:14px;white-space:nowrap}
+nav.tabs a[aria-current="page"]{background:var(--bg);color:var(--fg)}
+nav.tabs a:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+main{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 60px}
+section.view{display:grid;gap:28px}
+h2{font-family:var(--display);font-weight:700;font-size:22px;margin:0 0 10px;text-wrap:balance}
+h3{font-family:var(--display);font-weight:700;font-size:16px;margin:0 0 6px}
+p{margin:0 0 10px;max-width:72ch}
+.muted{color:var(--muted)}
+.block{display:grid;gap:12px;min-width:0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px;min-width:0}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.facts div{background:var(--surface);padding:12px 14px}
+.facts dt{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:2px}
+.facts dd{margin:0;font-weight:600}
+ul.clean{margin:0;padding-left:18px;display:grid;gap:6px;max-width:72ch}
+.chip{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent-fg);white-space:nowrap}
+.chip.ok{background:var(--ok-soft);color:var(--ok)} .chip.warn{background:var(--warn-soft);color:var(--warn)} .chip.bad{background:var(--bad-soft);color:var(--bad)} .chip.neutral{background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(120px,190px) 1fr 44px;align-items:center;gap:10px;font-size:14px}
+.bar .track{height:14px;background:var(--bg);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.bar .fill{height:100%;background:var(--accent)}
+.bar .fill.sec{background:var(--muted)}
+.bar .h{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+.law{display:grid;grid-template-columns:150px 1fr;gap:4px 16px;padding:12px 0;border-top:1px solid var(--line)}
+.law:first-of-type{border-top:0}
+.law b{font-family:var(--display)}
+@media (max-width:560px){.law{grid-template-columns:1fr}.bar{grid-template-columns:110px 1fr 40px}}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600;background:var(--bg);white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+td.num,.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.week td{text-align:center;font-weight:600;font-size:13px;min-width:96px}
+.week td:first-child,.week th:first-child{text-align:left;min-width:70px}
+.s{display:block;border-radius:6px;padding:8px 4px;line-height:1.25}
+.s small{display:block;font-weight:400;font-size:11px;opacity:.8}
+.c-leg{background:#ffe7a3;color:#4a3500}.c-dc{background:#d6e4ff;color:#14306b}.c-da{background:#dcd6ff;color:#2d1f6e}
+.c-pt{background:#d4f0e2;color:#124a31}.c-rl{background:#ffd9cc;color:#6b2410}.c-in{background:#d3eef3;color:#0f4550}
+.c-arq{background:#eadfd2;color:#4a3420}.c-adm{background:#e6e9ef;color:#2c3445}.c-et{background:#f6d9ea;color:#5c1940}
+form.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+label.f{display:grid;gap:4px;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;flex:1 1 160px;min-width:0}
+input,select,textarea{font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg);width:100%;text-transform:none;letter-spacing:0}
+input:focus-visible,select:focus-visible,button:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button{font:inherit;font-weight:600;font-size:14px;padding:9px 16px;border-radius:8px;border:1px solid transparent;background:var(--ink);color:#fff;cursor:pointer}
+:root[data-theme="dark"] button.primary,button.primary{background:var(--accent);color:#1d1600}
+button.ghost{background:transparent;color:var(--muted);border-color:var(--line);padding:5px 10px;font-size:12px}
+button.ghost.danger{color:var(--bad);border-color:var(--bad)}
+button:disabled{opacity:.5;cursor:default}
+.rev{display:flex;align-items:center;gap:6px;white-space:nowrap;font-family:var(--mono);font-size:12.5px}
+.rev input{width:auto;accent-color:var(--ok)}
+.rev.done span{text-decoration:line-through;color:var(--muted)}
+.rev.late span{color:var(--bad);font-weight:600}
+.rev.today span{color:var(--accent-fg);background:var(--accent-soft);padding:1px 4px;border-radius:4px;font-weight:600}
+.rev.soon span{color:var(--soon);background:var(--soon-soft);padding:1px 4px;border-radius:4px}
+.chip.soon{background:var(--soon-soft);color:var(--soon)}
+.stat.soon b{color:var(--soon)}
+.badge{display:inline-block;margin-left:6px;min-width:20px;padding:1px 6px;border-radius:999px;font-size:11px;font-weight:700;text-align:center;background:var(--accent);color:#1d1600;font-variant-numeric:tabular-nums}
+.badge.late{background:var(--bad);color:#fff}
+.alert{border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin-bottom:24px;display:grid;gap:8px;background:var(--soon-soft)}
+.alert.late{background:var(--bad-soft);border-color:var(--bad)}
+.alert.today{background:var(--accent-soft);border-color:var(--accent)}
+.alert h3{margin:0}
+.alert ul{margin:0;padding-left:18px;display:grid;gap:3px;font-size:14px}
+.alert .meta{font-size:13px;color:var(--muted)}
+.alert a{color:var(--fg);font-weight:600}
+.ibars{display:grid;gap:7px}
+.ibar{display:grid;grid-template-columns:minmax(0,1fr) 90px 54px;gap:10px;align-items:center;font-size:13.5px}
+.ibar .track{height:10px;background:var(--bg);border:1px solid var(--line);border-radius:3px;overflow:hidden}
+.ibar .fill{height:100%;background:var(--accent)}
+.ibar.top .fill{background:var(--fg)}
+.ibar .v{font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right;font-size:12.5px}
+.ibar .lbl{min-width:0}
+.ibar .lbl em{font-style:normal;color:var(--accent-fg);background:var(--accent-soft);font-size:11px;font-weight:600;padding:0 5px;border-radius:4px;margin-left:4px;white-space:nowrap}
+.src{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+.prf{font-size:13px;border-top:1px dashed var(--line);padding-top:8px;margin-top:4px}
+.prf b{font-family:var(--display)}
+.panel h3 .q{font-family:var(--mono);font-weight:500;font-size:12px;color:var(--muted);margin-left:6px}
+.sources a{color:var(--fg);word-break:break-word}
+tr.mine td{font-weight:600}
+tr.other td{color:var(--muted)}
+.ck-wrap{display:grid;gap:16px}
+.ck-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;align-items:baseline}
+.ck-head h3{margin:0}
+.ck-head span{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ck-prog{height:8px;background:var(--bg);border:1px solid var(--line);border-radius:4px;overflow:hidden;margin:8px 0 6px}
+.ck-prog div{height:100%;background:var(--ok)}
+.ck-list{list-style:none;margin:0;padding:0}
+.ck-list li{border-top:1px solid var(--line)}
+.ck-list li:first-child{border-top:0}
+.ck-item{display:grid;grid-template-columns:20px 34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;cursor:pointer}
+.ck-item input{width:18px;height:18px;margin:0;accent-color:var(--ok)}
+.ck-item .rk{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.ck-item .nm{min-width:0}
+.ck-item.done .nm{color:var(--muted);text-decoration:line-through}
+.ck-item .pc{font-family:var(--mono);font-size:12px;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.ck-when{display:block;font-size:11.5px;color:var(--ok);margin:-6px 0 6px 64px}
+.ck-tools{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.ck-tools label.chk{display:flex;gap:8px;align-items:center;font-size:14px;cursor:pointer}
+.ck-tools label.chk input{width:auto;accent-color:var(--ok)}
+td input.pct{width:72px;padding:5px 6px;font-family:var(--mono)}
+td input.dt{width:142px;padding:5px 6px;font-family:var(--mono);font-size:12.5px}
+.summary{display:flex;flex-wrap:wrap;gap:10px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-width:130px}
+.stat b{display:block;font-family:var(--display);font-size:24px;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:var(--muted)}
+.stat.late b{color:var(--bad)} .stat.today b{color:var(--accent-fg)}
+.empty{padding:28px 18px;text-align:center;color:var(--muted)}
+.note{font-size:13px;color:var(--muted)}
+.status-line{font-size:13px;color:var(--muted);min-height:1.2em}
+.status-line.err{color:var(--bad)}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.toolbar select{width:auto}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <div class="eyebrow">Pré-edital · Nível médio · Método Exemplifica</div>
+    <h1>Plano de Estudos · Agente Administrativo PRF</h1>
+    <p class="sub">6 horas por dia, 7 dias por semana. Ciclo de 6 matérias, revisões espaçadas e questões no TEC com foco em CEBRASPE.</p>
+    <nav class="tabs" aria-label="Seções">
+      <a href="#plano">Plano</a>
+      <a href="#incidencia">O que mais cai</a>
+      <a href="#assuntos">Assuntos</a>
+      <a href="#semana">Semana</a>
+      <a href="#revisoes">Revisões<span class="badge" id="revBadge" hidden></span></a>
+      <a href="#erros">Caderno de erros</a>
+    </nav>
+  </div>
+</header>
+<div class="stripe" aria-hidden="true"></div>
+
+<main><div class="wrap">
+
+<div class="alert" id="alertBanner" role="status" hidden></div>
+
+<!-- ===================== PLANO ===================== -->
+<section class="view" id="v-plano">
+  <div class="block">
+    <h2>Parâmetros</h2>
+    <dl class="facts">
+      <div><dt>Cargo</dt><dd>Agente Administrativo PRF</dd></div>
+      <div><dt>Carga</dt><dd>6 h/dia · 42 h/semana</dd></div>
+      <div><dt>Banca principal</dt><dd>CEBRASPE (Certo/Errado)</dd></div>
+      <div><dt>Apoio</dt><dd>FGV e FCC</dd></div>
+    </dl>
+  </div>
+
+  <div class="block">
+    <h2>Ciclo de estudos</h2>
+    <div class="grid2">
+      <div class="panel">
+        <h3>Ciclo inicial <span class="chip">6 matérias</span></h3>
+        <p class="muted">Matérias de maior peso e extensão. Começam no dia 1.</p>
+        <div class="bars" id="barsInicial"></div>
+      </div>
+      <div class="panel">
+        <h3>Ciclo secundário <span class="chip neutral">entra depois</span></h3>
+        <p class="muted">Arquivologia, Noções de Administração e Ética. Entram quando os critérios da seção «Quando migrar» forem atingidos.</p>
+        <div class="bars" id="barsSec"></div>
+        <p class="note" style="margin-top:10px">Distribuição sugerida após a migração, ainda somando 42 h.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="block">
+    <h2>Revisão ativa e TEC Concursos</h2>
+    <div class="grid2">
+      <div class="panel">
+        <h3>A. Matérias em fase de leitura</h3>
+        <ul class="clean">
+          <li>Registre a aula na aba <b>Revisões</b> no dia em que estudar (data de realização). Ao terminar o PDF ou vídeo, preencha a conclusão: as 5 datas são calculadas sozinhas.</li>
+          <li>Intervalos: 7, 15, 30, 30 e 60 dias, cada um contado a partir da revisão anterior (D+7, D+22, D+52, D+82, D+142).</li>
+          <li>Cada revisão é uma bateria de 30 a 45 min: lista de questões do PDF ou caderno do TEC filtrado pelo assunto da aula.</li>
+          <li>As revisões do dia saem do primeiro bloco da própria matéria. Se passar de 2 baterias no dia, use o bloco de Legislação.</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>B. Matérias finalizadas: cadernões globais</h3>
+        <ul class="clean">
+          <li>Um caderno por matéria com todo o edital.</li>
+          <li>Bancas: CEBRASPE, FGV, FCC.</li>
+          <li>Anos: 2024, 2025 e 2026. Só amplie para anos anteriores se o caderno tiver menos de 40 questões.</li>
+          <li>Marque «Remover anuladas» e «Remover desatualizadas».</li>
+          <li>Use «Tópico seguinte» (tecla <span class="mono">X</span>) a cada 5 a 10 questões para alternar assuntos, como na prova.</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>C. Material «ouro» (Word ou Anki)</h3>
+        <ul class="clean">
+          <li>Alimentado só por questões: nada de copiar o PDF.</li>
+          <li>Pegadinhas de lei seca: a palavra trocada, o prazo alterado, a exceção esquecida.</li>
+          <li>Jurisprudência e súmulas que a banca citou.</li>
+          <li>Prints de questões erradas ou acertadas com dúvida, com uma linha dizendo por quê.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="block">
+    <h2>Lei seca: como estudar</h2>
+    <div class="panel">
+      <p>No CEBRASPE a pegadinha quase sempre está numa palavra da lei. Leia o texto legal antes e depois das questões, e grife palavras de alcance: <i>sempre, nunca, exclusivamente, privativamente, poderá, deverá, salvo, independentemente</i>. Prazos e quóruns vão para uma tabela própria no material ouro.</p>
+      <div class="law"><b>CF/88</b><span>Arts. 1º a 17 (princípios, direitos e garantias, nacionalidade, políticos), 37 a 41 (Administração Pública e servidores) e art. 144, §2º (PRF). Leia os incisos do art. 5º em voz alta, em blocos de 10.</span></div>
+      <div class="law"><b>CTB · Lei 9.503/97</b><span>Prioridade da Legislação da PRF. Comece por competências (arts. 20 e 21), normas de circulação, infrações e penalidades, medidas administrativas e crimes de trânsito. Monte tabela de infração × gravidade × medida.</span></div>
+      <div class="law"><b>Lei 8.112/90</b><span>Provimento, vacância, direitos e vantagens, regime disciplinar e PAD. Prazos do PAD e penalidades por infração são cobrança certa.</span></div>
+      <div class="law"><b>Lei 14.133/21</b><span>Princípios, agentes de contratação, modalidades, critérios de julgamento, contratação direta (dispensa × inexigibilidade) e valores atualizados por decreto.</span></div>
+      <div class="law"><b>Lei 8.429/92</b><span>Estude já com a redação da Lei 14.230/21: exigência de dolo, tipos de ato (enriquecimento, dano ao erário, princípios), sanções e prescrição. Descarte questões anteriores a 2021 que contrariem a reforma.</span></div>
+      <div class="law"><b>Ética</b><span>Decreto 1.171/94 (Código de Ética do Servidor Civil) e regras de conduta. Entra no ciclo secundário; leitura integral e questões.</span></div>
+    </div>
+  </div>
+
+  <div class="block">
+    <h2>Quando migrar para o ciclo secundário</h2>
+    <div class="panel">
+      <p>Migre quando os três critérios abaixo valerem ao mesmo tempo. Na prática isso costuma acontecer entre a 8ª e a 10ª semana.</p>
+      <ul class="clean">
+        <li><b>Teoria:</b> pelo menos 60% das aulas das 6 matérias iniciais concluídas (aba Revisões).</li>
+        <li><b>Desempenho:</b> 70% ou mais de acertos no TEC em Direito Constitucional, Administrativo e Legislação da PRF.</li>
+        <li><b>Revisões em dia:</b> nenhuma revisão atrasada há mais de uma semana.</li>
+      </ul>
+      <p style="margin-top:10px">Ao migrar, tire horas primeiro das matérias em que você já acerta mais. Arquivologia e Noções de Administração rendem rápido com questões; Ética é curta e pode ir direto para lei seca + caderno.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== INCIDÊNCIA ===================== -->
+<section class="view" id="v-incidencia" hidden>
+  <div class="block">
+    <h2>O que mais cai, por disciplina</h2>
+    <p>O cargo de Agente Administrativo teve só um concurso recente, em 2014, com 60 questões de múltipla escolha. A maioria das fontes diz que a banca foi a FUNCAB, e não há estatística de assuntos publicada dessa prova. Por isso o estudo usa os 3 últimos editais da PRF, todos do cargo de Policial Rodoviário Federal e aplicados pelo CESPE/CEBRASPE (2013, 2018 e 2021), e o histórico do CEBRASPE em provas da área policial. Só entram as disciplinas do seu plano.</p>
+    <p class="muted">Como ler: a barra mostra a fatia do assunto dentro da disciplina. Os 3 assuntos mais cobrados aparecem em barra escura. «Missão PRF» marca o tema que a fonte considera prioritário mesmo com incidência menor, por ser ligado ao trabalho do órgão. A caixa «Na prova PRF 2018» traz o que caiu de fato naquela prova.</p>
+  </div>
+
+  <div class="block">
+    <h3>Peso de cada disciplina na prova PRF 2021 (120 itens Certo/Errado)</h3>
+    <div class="scroll"><table id="peso2021"></table></div>
+    <p class="note">Fonte: Guia de Estudos PRF, Estratégia Concursos (out/2023). Outra fonte (Profissão Policial) dá números diferentes para 2021, como Trânsito 30 e Português 18; as duas concordam na ordem das primeiras. Linhas em cinza são disciplinas que não estão no seu plano. Não encontrei a distribuição completa de 2013 e de 2018.</p>
+  </div>
+
+  <div class="grid2" id="incGrid"></div>
+
+  <div class="panel">
+    <h3>Arquivologia e Noções de Administração</h3>
+    <p>Essas matérias não caem na prova de Policial, e não encontrei estatística de assuntos da prova administrativa de 2014. Sem dado confiável, siga o edital inteiro e use os cadernos do TEC para descobrir o padrão da banca que for escolhida.</p>
+    <p class="muted" style="margin:0">Sugestão própria, sem base estatística: em Arquivologia, comece por gestão de documentos, teoria das três idades, classificação e tabela de temporalidade e protocolo. Em Administração, comece por funções administrativas (planejar, organizar, dirigir, controlar), gestão de pessoas e gestão de materiais.</p>
+  </div>
+
+  <div class="panel">
+    <h3>O que isso muda no seu plano</h3>
+    <ul class="clean">
+      <li><b>Legislação da PRF:</b> as 10 h semanais fazem sentido, já que Trânsito foi a disciplina com mais itens em 2021. Quatro temas somam 69% das questões: Resoluções do CONTRAN, infrações e penalidades, normas de circulação e crimes de trânsito.</li>
+      <li><b>Português:</b> interpretação de textos responde por 43% das questões. Em 2018, interpretação e reescrita somaram 55% da disciplina. Na pontuação, 87% das questões são sobre vírgula.</li>
+      <li><b>Constitucional:</b> priorize o art. 5º e os remédios constitucionais, depois o art. 144 (segurança pública e PRF).</li>
+      <li><b>Administrativo:</b> Lei 8.112/90, poderes administrativos e agentes públicos somam 59%. Licitações (Lei 14.133/21) e improbidade (Lei 8.429/92) não estão no edital de Policial, então não têm estatística aqui; mantenha no plano porque são comuns em cargos administrativos.</li>
+      <li><b>Raciocínio Lógico:</b> em matemática, probabilidade/estatística e contagem somam 58%.</li>
+      <li><b>Informática:</b> internet/intranet e segurança da informação somam quase 47%.</li>
+    </ul>
+  </div>
+
+  <div class="panel sources">
+    <h3>Fontes</h3>
+    <ul class="clean">
+      <li>Estratégia Concursos, <i>E-book de Análise das Matérias: PRF</i> (jan/2021). Rankings por assunto com questões do CEBRASPE na área policial. O tamanho da amostra aparece em cada disciplina. <a href="https://gratis.estrategiaconcursos.com.br/wp-content/uploads/2021/01/E-book_PRF_Analise_Materias.pdf">PDF</a></li>
+      <li>Estratégia Concursos, <i>Guia de Estudos PRF para iniciantes</i> (out/2023). Questões por disciplina em 2021. <a href="https://gratis.estrategiaconcursos.com.br/wp-content/uploads/2023/09/Guia-de-Estudos-PRF-para-INICIANTES-1.pdf">PDF</a></li>
+      <li>Nova Concursos, análise da prova PRF 2018. <a href="https://www.novaconcursos.com.br/portal/noticias/concurso-prf-analise-prova/">Página</a></li>
+      <li>Estratégia Concursos, estatística de cobrança para PRF (prova 2018). <a href="https://www.estrategiaconcursos.com.br/blog/estatistica-de-cobranca-para-prf/">Página</a></li>
+      <li>Profissão Policial, o que mais cai na prova da PRF (contagem de 2021 diferente). <a href="https://profissaopolicial.com.br/o-que-mais-cai-na-prova-da-prf/">Página</a></li>
+      <li>Gran Cursos e Folha Qconcursos, concurso PRF Administrativo (2014, 60 questões, FUNCAB). <a href="https://blog.grancursosonline.com.br/concurso-prf-administrativo/">Gran</a> · <a href="https://folha.qconcursos.com/n/concurso-prf-administrativo-ministra-fala-sobre-edital-em-2027">Folha Qconcursos</a></li>
+    </ul>
+    <p class="note">Não encontrei estatística por assunto da prova de 2013 nem da de 2021, só a contagem por disciplina de 2021.</p>
+  </div>
+</section>
+
+<!-- ===================== ASSUNTOS ===================== -->
+<section class="view" id="v-assuntos" hidden>
+  <div class="block">
+    <h2>Assuntos por ordem de cobrança</h2>
+    <p class="muted">Cada disciplina lista os assuntos do que mais cai para o que menos cai, com os números da aba «O que mais cai». Marque um assunto quando terminar a teoria dele. A barra verde mostra quanto do que costuma cair você já cobriu, somando o peso dos assuntos marcados. Assuntos sem estatística ficam no fim de cada lista, na ordem sugerida, e contam só na quantidade.</p>
+  </div>
+  <div class="summary" id="ckSummary"></div>
+  <div class="ck-tools">
+    <label class="f" style="flex:0 1 260px">Disciplina<select id="ckDisc"><option value="">Todas</option></select></label>
+    <label class="chk"><input type="checkbox" id="ckHide"> Esconder assuntos concluídos</label>
+  </div>
+  <div class="status-line" id="ckStatus"></div>
+  <div class="ck-wrap" id="ckList"></div>
+</section>
+
+<!-- ===================== SEMANA ===================== -->
+<section class="view" id="v-semana" hidden>
+  <div class="block">
+    <h2>Rotina semanal · 6 blocos de 1 h</h2>
+    <p class="muted">Cada dia alterna matéria de leitura densa (Direito, Legislação) com matéria de exercício (Português, RLM, Informática) para reduzir a fadiga. Faça 10 min de pausa entre blocos. Os totais fecham as 42 h do ciclo inicial.</p>
+  </div>
+  <div class="scroll"><table class="week" id="weekTable"></table></div>
+  <div class="block">
+    <h3>Totais por matéria</h3>
+    <div class="scroll"><table id="weekTotals"></table></div>
+    <p class="note">Domingo, no fim do último bloco: gere o caderno de erros da semana no TEC e registre na aba «Caderno de erros».</p>
+  </div>
+</section>
+
+<!-- ===================== REVISÕES ===================== -->
+<section class="view" id="v-revisoes" hidden>
+  <div class="block">
+    <h2>Controle de PDFs e revisões</h2>
+    <p class="muted">Registre a aula no dia em que estudar (data de realização). Se ainda não terminou o PDF, deixe a conclusão em branco: a aula fica «Em andamento» e você preenche a conclusão na própria tabela quando terminar. As revisões só são calculadas a partir da conclusão (D+7, D+22, D+52, D+82, D+142).</p>
+  </div>
+  <div class="summary" id="revSummary"></div>
+  <div class="panel">
+    <form class="row" id="formAula">
+      <label class="f">Disciplina<select id="aulaDisc" required></select></label>
+      <label class="f" style="flex:2 1 220px">Aula / assunto<input id="aulaAssunto" required maxlength="120" placeholder="Ex.: Aula 03 · Direitos e garantias fundamentais"></label>
+      <label class="f" style="flex:0 1 170px">Data realização<input id="aulaReal" type="date" required></label>
+      <label class="f" style="flex:0 1 170px">Conclusão do PDF<input id="aulaData" type="date" aria-describedby="aulaDataHint"></label>
+      <button class="primary" type="submit" id="aulaBtn">Adicionar aula</button>
+    </form>
+    <p class="note" id="aulaDataHint" style="margin:8px 0 0">Deixe «Conclusão do PDF» em branco se ainda não terminou o assunto.</p>
+    <div class="status-line" id="aulaStatus"></div>
+  </div>
+  <div class="toolbar">
+    <div class="row" style="display:flex;flex-wrap:wrap;gap:10px;flex:1 1 auto">
+      <label class="f" style="flex:0 1 240px">Filtrar<select id="aulaFiltro"></select></label>
+      <label class="f" style="flex:0 1 240px">Ordenar<select id="aulaOrdem"><option value="data">Data (mais recentes)</option><option value="urg">Urgência</option></select></label>
+    </div>
+    <span class="note" id="aulaCount"></span>
+  </div>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Disciplina</th><th>Aula / assunto</th><th>Realização</th><th>Conclusão</th><th>Rev 1 · 7d</th><th>Rev 2 · 15d</th><th>Rev 3 · 30d</th><th>Rev 4 · 30d</th><th>Rev 5 · 60d</th><th>% TEC</th><th>Status</th><th></th></tr></thead>
+      <tbody id="aulaBody"></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===================== ERROS ===================== -->
+<section class="view" id="v-erros" hidden>
+  <div class="block">
+    <h2>Caderno de erros semanal</h2>
+    <p class="muted">Toda semana (ou a cada 15 dias), gere no TEC um caderno só com as questões erradas dos últimos 7 dias, refaça e registre aqui. A pegadinha vai também para o material ouro.</p>
+  </div>
+  <div class="panel">
+    <form class="row" id="formErro">
+      <label class="f" style="flex:0 1 160px">Semana de<input id="erroData" type="date" required></label>
+      <label class="f">Disciplina<select id="erroDisc" required></select></label>
+      <label class="f" style="flex:0 1 120px">Questões erradas<input id="erroQtd" type="number" min="0" max="999" required></label>
+      <label class="f" style="flex:0 1 130px">% ao refazer<input id="erroPct" type="number" min="0" max="100" placeholder="opcional"></label>
+      <label class="f" style="flex:1 1 200px">Nome do caderno no TEC<input id="erroCaderno" maxlength="80" placeholder="Ex.: Erros S07 · Const"></label>
+      <label class="f" style="flex:2 1 280px">Pegadinha / o que aprendi<input id="erroObs" maxlength="240" placeholder="Ex.: Banca trocou «poderá» por «deverá» no art. 37"></label>
+      <button class="primary" type="submit" id="erroBtn">Registrar</button>
+    </form>
+    <div class="status-line" id="erroStatus"></div>
+  </div>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Semana</th><th>Disciplina</th><th>Erradas</th><th>% refazendo</th><th>Caderno TEC</th><th>Pegadinha</th><th></th></tr></thead>
+      <tbody id="erroBody"></tbody>
+    </table>
+  </div>
+</section>
+
+</div></main>
+
+<script>
+(function(){
+"use strict";
+var DISC = {
+  leg:{n:"Legislação da PRF", s:"CTB + normas", c:"c-leg", h:10, h2:8},
+  dc:{n:"Direito Constitucional", s:"CF/88", c:"c-dc", h:7, h2:6},
+  da:{n:"Direito Administrativo", s:"8.112 · 14.133 · 8.429", c:"c-da", h:7, h2:6},
+  pt:{n:"Português", s:"interpretação + gramática", c:"c-pt", h:6, h2:5},
+  rl:{n:"Raciocínio Lógico + Mat.", s:"lógica + básica", c:"c-rl", h:6, h2:5},
+  "in":{n:"Informática", s:"questões", c:"c-in", h:6, h2:4},
+  arq:{n:"Arquivologia", s:"", c:"c-arq", h:0, h2:3},
+  adm:{n:"Noções de Administração", s:"", c:"c-adm", h:0, h2:3},
+  et:{n:"Ética no Serviço Público", s:"", c:"c-et", h:0, h2:2}
+};
+var ORDER = ["leg","dc","da","pt","rl","in","arq","adm","et"];
+var OFFS = [7,22,52,82,142];
+var DAYS = ["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"];
+var WEEK = [
+  ["leg","pt","dc","rl","da","in"],
+  ["leg","rl","da","pt","dc","leg"],
+  ["dc","in","leg","pt","da","rl"],
+  ["leg","in","dc","rl","da","leg"],
+  ["da","pt","leg","in","dc","rl"],
+  ["leg","dc","pt","da","leg","in"],
+  ["rl","in","da","dc","leg","pt"]
+];
+
+function el(tag, attrs, kids){
+  var e=document.createElement(tag);
+  if(attrs) for(var k in attrs){ if(k==="text") e.textContent=attrs[k]; else if(k==="class") e.className=attrs[k]; else e.setAttribute(k,attrs[k]); }
+  (kids||[]).forEach(function(c){ if(c!=null) e.appendChild(typeof c==="string"?document.createTextNode(c):c); });
+  return e;
+}
+
+/* ---------- Plano: barras ---------- */
+function bars(target, key, list, sec){
+  var box=document.getElementById(target);
+  list.forEach(function(k){
+    var h=DISC[k][key];
+    var fill=el("div",{class:"fill"+(sec&&DISC[k].h===0?" sec":"")}); fill.style.width=(h/10*100)+"%";
+    box.appendChild(el("div",{class:"bar"},[el("span",{text:DISC[k].n}),el("div",{class:"track"},[fill]),el("span",{class:"h",text:h+" h"})]));
+  });
+}
+bars("barsInicial","h",["leg","dc","da","pt","rl","in"]);
+bars("barsSec","h2",ORDER,true);
+
+/* ---------- Semana ---------- */
+(function(){
+  var t=document.getElementById("weekTable");
+  var head=el("tr",null,[el("th",{text:"Dia"})]);
+  for(var b=1;b<=6;b++) head.appendChild(el("th",{text:"Bloco "+b}));
+  t.appendChild(el("thead",null,[head]));
+  var tb=el("tbody"); var tot={};
+  WEEK.forEach(function(day,i){
+    var tr=el("tr",null,[el("td",{text:DAYS[i]})]);
+    day.forEach(function(k){
+      tot[k]=(tot[k]||0)+1;
+      tr.appendChild(el("td",null,[el("span",{class:"s "+DISC[k].c},[DISC[k].n.replace(" + Mat.","").replace("Direito ","D. "),el("small",{text:DISC[k].s})])]));
+    });
+    tb.appendChild(tr);
+  });
+  t.appendChild(tb);
+  var tt=document.getElementById("weekTotals");
+  tt.appendChild(el("thead",null,[el("tr",null,[el("th",{text:"Matéria"}),el("th",{text:"Horas na grade"}),el("th",{text:"Meta"})])]));
+  var b2=el("tbody"); var sum=0;
+  ["leg","dc","da","pt","rl","in"].forEach(function(k){ sum+=tot[k];
+    b2.appendChild(el("tr",null,[el("td",{text:DISC[k].n}),el("td",{class:"num",text:tot[k]+" h"}),el("td",{class:"num",text:DISC[k].h+" h"})])); });
+  b2.appendChild(el("tr",null,[el("td",null,[el("b",{text:"Total"})]),el("td",{class:"num",text:sum+" h"}),el("td",{class:"num",text:"42 h"})]));
+  tt.appendChild(b2);
+})();
+
+/* ---------- Incidência ---------- */
+var D=[];
+(function(){
+  var P21=[["Legislação de Trânsito",40,1],["Língua Portuguesa",20,1],["Raciocínio Lógico-Matemático",8,1],["Física",6,0],["Direito Penal",6,0],["Informática",6,1],
+    ["Direitos Humanos e Cidadania",5,0],["Direito Constitucional",5,1],["Direito Administrativo",5,1],["Legislação Especial",5,0],["Direito Processual Penal",4,0],
+    ["Ética no Serviço Público",4,1],["Geopolítica",4,0],["História da PRF",2,0]];
+  var t=document.getElementById("peso2021");
+  t.appendChild(el("thead",null,[el("tr",null,[el("th",{text:"Disciplina"}),el("th",{text:"Itens"}),el("th",{text:"% da prova"}),el("th",{text:"No seu plano"})])]));
+  var tb=el("tbody");
+  P21.forEach(function(r){ tb.appendChild(el("tr",{class:r[2]?"mine":"other"},[el("td",{text:r[0]}),el("td",{class:"num",text:String(r[1])}),
+    el("td",{class:"num",text:(r[1]/120*100).toFixed(1).replace(".",",")+"%"}),el("td",{text:r[2]?"Sim":"Não"})])); });
+  t.appendChild(tb);
+
+  D=[
+    {n:"Legislação da PRF (CTB)",q:"350 questões CEBRASPE, 2010–2020",rows:[
+      ["Resoluções do CONTRAN",20.86],["Infrações, penalidades e medidas administrativas",19.71],["Normas gerais de circulação e conduta",15.43],["Crimes de trânsito",13.14],
+      ["Veículos: classificação, registro e licenciamento",6.00],["Sistema Nacional de Trânsito",5.71],["Habilitação",4.57],["Processo administrativo do CTB",2.86],
+      ["Cidadão e educação para o trânsito",2.57],["Conceitos e definições (Anexo I)",2.29],["Pedestres e veículos não motorizados",1.71],["Escolares e motofrete",1.43],
+      ["Sinalização (Anexo II)",1.14],["Motoristas profissionais",1.14],["Engenharia, fiscalização e policiamento",0.29]],
+      prf:"Resoluções do CONTRAN foram quase metade dos itens da disciplina (15 itens). Depois vieram infrações, penalidades e Sistema Nacional de Trânsito."},
+    {n:"Português",q:"994 questões CEBRASPE área policial, 5 anos",rows:[
+      ["Interpretação de textos",42.96],["Pontuação (87% sobre vírgula)",11.47],["Regência nominal e verbal",7.14],["Classes e formação de palavras",7.04],["Ortografia, acentuação e crase",7.04],
+      ["Concordância e vozes verbais",5.53],["Termos da oração",3.52],["Tipologia textual",3.22],["Coordenação e subordinação",3.12],["Tempos e modos verbais",2.92],
+      ["Palavras «se», «que» e «como»",2.41],["Colocação pronominal",2.31]],
+      prf:"Interpretação e reescrita/substituição de trechos somaram 55% da disciplina. Conjunções e pontuação também tiveram peso."},
+    {n:"Direito Constitucional",q:"CEBRASPE área policial",rows:[
+      ["Direitos e deveres individuais e coletivos; remédios",30.08],["Defesa do Estado; segurança pública (art. 144); PRF",19.92,1],["Ordem social",17.48],["Poder Executivo",8.94],
+      ["Reforma e emendas à Constituição",6.50],["Poder constituinte",4.88],["União: bens e competências (arts. 20 a 24)",4.47],["Nacionalidade",3.66],["Direitos políticos",3.66],["Direitos sociais",0.9]],
+      prf:"O art. 5º foi quase 60% dos itens. O art. 144 teve 2 dos 7 itens.",foot:"Direitos sociais aparece como «menos de 1%» na fonte."},
+    {n:"Direito Administrativo",q:"CEBRASPE área policial",rows:[
+      ["Lei 8.112/90; cargo, emprego e função",25.45],["Poderes administrativos; uso e abuso",20.00,1],["Agentes públicos",13.64],["Organização administrativa",12.73],
+      ["Responsabilidade civil do Estado",8.64,1],["Ato administrativo",6.82],["Regime jurídico e princípios",5.45]],
+      prf:"Nenhum assunto predominou: cada item cobrou um tópico diferente."},
+    {n:"Raciocínio Lógico + Matemática",q:"Matemática: 25 questões CEBRASPE área policial, 2015–2020",rows:[
+      ["Probabilidade e estatística",36],["Contagem e análise combinatória",22],["Geometria",12],["Funções",12],["Sequências, PA e PG",8],
+      ["Aritmética básica",4],["Teoria dos conjuntos",4],["Sistemas lineares",2]],
+      prf:"8 itens: 6 de lógica (3 de projeções bidimensionais, 3 de sequências) e 2 de matemática (funções exponenciais).",foot:"A fonte não traz ranking separado para a parte de lógica."},
+    {n:"Informática",q:"266 questões CEBRASPE área policial, 10 anos",rows:[
+      ["Internet e intranet",25.94],["Segurança (vírus, phishing) e nuvem",20.68],["Windows",15.41],["Busca, redes sociais e colaboração",13.53],
+      ["Big data e inteligência artificial",10.15],["Navegadores",6.77],["Correio eletrônico",5.26],["Acesso remoto, transferência, IoT",2.26]],
+      prf:"Internet foi o assunto mais recorrente; os demais tiveram cobrança uniforme."},
+    {n:"Ética no Serviço Público",q:"175 questões CEBRASPE (policial, judiciário e executivo), 5 anos",rows:[
+      ["Ética no setor público",36.6],["Acesso à informação (Lei 12.527/11)",33.1],["Teoria da ética",24.6],["Decreto 6.029/07 (Sistema de Gestão da Ética)",4.0],
+      ["Código de Conduta da Alta Administração",1.1],["Conflito de interesses e nepotismo",0.6],["Governança pública (Decreto 9.203/17)",0]],
+      prf:"4 itens, todos sobre o Código de Ética do Servidor (Decreto 1.171/94)."}
+  ];
+  var g=document.getElementById("incGrid");
+  D.forEach(function(d){
+    var max=d.rows.reduce(function(m,r){return Math.max(m,r[1]);},0)||1;
+    var bars=el("div",{class:"ibars"});
+    d.rows.forEach(function(r,i){
+      var fill=el("div",{class:"fill"}); fill.style.width=(r[1]/max*100)+"%";
+      var lbl=el("span",{class:"lbl"},[r[0]]); if(r[2]) lbl.appendChild(el("em",{text:"Missão PRF"}));
+      var v = r[1]===0.9 ? "<1%" : r[1].toFixed(r[1]%1?2:0).replace(".",",")+"%";
+      bars.appendChild(el("div",{class:"ibar"+(i<3?" top":"")},[lbl,el("div",{class:"track"},[fill]),el("span",{class:"v",text:v})]));
+    });
+    var kids=[el("h3",null,[d.n,el("span",{class:"q",text:d.q})]),bars];
+    if(d.foot) kids.push(el("p",{class:"src",text:d.foot}));
+    kids.push(el("div",{class:"prf"},[el("b",{text:"Na prova PRF 2018: "}),d.prf]));
+    g.appendChild(el("div",{class:"panel"},kids));
+  });
+})();
+
+/* ---------- Abas por hash ---------- */
+var VIEWS=["plano","incidencia","assuntos","semana","revisoes","erros"];
+function route(){
+  var h=(location.hash||"").slice(1); if(VIEWS.indexOf(h)<0) h="plano";
+  VIEWS.forEach(function(v){ document.getElementById("v-"+v).hidden=(v!==h); });
+  document.querySelectorAll("nav.tabs a").forEach(function(a){ if(a.getAttribute("href")==="#"+h) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
+}
+window.addEventListener("hashchange",route); route();
+
+/* ---------- Datas ---------- */
+function parseD(s){ var p=String(s||"").split("-"); if(p.length!==3) return null; var d=new Date(+p[0],+p[1]-1,+p[2]); return isNaN(d)?null:d; }
+function fmtISO(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function fmtBR(d){ return String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+String(d.getFullYear()).slice(2); }
+function addDays(d,n){ var x=new Date(d); x.setDate(x.getDate()+n); return x; }
+function today(){ var t=new Date(); return new Date(t.getFullYear(),t.getMonth(),t.getDate()); }
+document.getElementById("aulaReal").value=fmtISO(today());
+document.getElementById("erroData").value=fmtISO(today());
+
+/* ---------- Selects ---------- */
+function fillSelect(id, withAll){
+  var s=document.getElementById(id);
+  if(withAll) s.appendChild(el("option",{value:"",text:"Todas as disciplinas"}));
+  ORDER.forEach(function(k){ s.appendChild(el("option",{value:k,text:DISC[k].n})); });
+}
+fillSelect("aulaDisc"); fillSelect("erroDisc"); fillSelect("aulaFiltro",true);
+
+/* ---------- Estado ---------- */
+var db=null, aulas=[], erros=[], loadedA=false, loadedE=false, busy={};
+
+function daysTo(d){ return Math.round((d-today())/86400000); }
+function revInfo(a){
+  var base=parseD(a.conclusao); var revs=Array.isArray(a.revs)?a.revs:[];
+  var t=today(), out=[], next=null;
+  if(!base){ for(var j=0;j<5;j++) out.push({due:null,done:false,st:""}); return {list:out,next:null,pending:true}; }
+  for(var i=0;i<5;i++){
+    var due=base?addDays(base,OFFS[i]):null, done=!!revs[i], st="";
+    if(done) st="done"; else if(due){ var dd=daysTo(due); if(dd<0) st="late"; else if(dd===0) st="today"; else if(dd<=3) st="soon"; }
+    if(!done && next===null) next={i:i,due:due,st:st};
+    out.push({due:due,done:done,st:st});
+  }
+  return {list:out,next:next};
+}
+function statusChip(info){
+  if(info.pending) return el("span",{class:"chip warn",text:"Em andamento"});
+  if(!info.next) return el("span",{class:"chip ok",text:"Concluída"});
+  var n=info.next;
+  if(n.st==="late") return el("span",{class:"chip bad",text:"Atrasada · Rev "+(n.i+1)});
+  if(n.st==="today") return el("span",{class:"chip",text:"Hoje · Rev "+(n.i+1)});
+  if(n.st==="soon"){ var k=daysTo(n.due); return el("span",{class:"chip soon",text:"Em "+k+(k===1?" dia":" dias")+" · Rev "+(n.i+1)}); }
+  return el("span",{class:"chip neutral",text:"Em dia · "+(n.due?fmtBR(n.due):"")});
+}
+
+function renderAulas(){
+  var body=document.getElementById("aulaBody"); body.textContent="";
+  var f=document.getElementById("aulaFiltro").value;
+  var list=aulas.filter(function(a){ return !f||a.disc===f; })
+    .sort(function(x,y){ return String(y.conclusao||y.realizacao||"").localeCompare(String(x.conclusao||x.realizacao||"")); });
+  if(document.getElementById("aulaOrdem").value==="urg"){
+    list.sort(function(x,y){ var a=urgKey(x), b=urgKey(y); return a[0]-b[0] || a[1]-b[1]; });
+  }
+  var late=0,tod=0,done=0,andam=0,soon=0;
+  aulas.forEach(function(a){ var i=revInfo(a); if(i.pending) andam++; else if(!i.next) done++; else if(i.next.st==="late") late++; else if(i.next.st==="today") tod++; else if(i.next.st==="soon") soon++; });
+  renderAlerts();
+  var sm=document.getElementById("revSummary"); sm.textContent="";
+  [["Aulas registradas",aulas.length,""],["Em andamento",andam,""],["Atrasadas",late,"late"],["Revisões para hoje",tod,"today"],["Próximos 3 dias",soon,"soon"],["Ciclos completos",done,""]].forEach(function(s){
+    sm.appendChild(el("div",{class:"stat "+s[2]},[el("b",{text:String(s[1])}),el("span",{text:s[0]})])); });
+  document.getElementById("aulaCount").textContent=list.length+(list.length===1?" aula":" aulas");
+  if(!list.length){
+    var msg = !db ? "Os registros ficam salvos quando a página está aberta no claude.ai com acesso aos dados." :
+      (!loadedA ? "Carregando suas aulas…" : (f ? "Nenhuma aula desta disciplina ainda." : "Nenhuma aula ainda. Adicione a primeira no formulário acima assim que terminar um PDF."));
+    body.appendChild(el("tr",null,[el("td",{colspan:"12",class:"empty",text:msg})])); return;
+  }
+  list.forEach(function(a){
+    var info=revInfo(a), d=DISC[a.disc]||{n:a.disc,c:""};
+    var tr=el("tr");
+    tr.appendChild(el("td",null,[el("span",{class:"chip neutral",text:d.n})]));
+    tr.appendChild(el("td",{text:a.assunto||""}));
+    tr.appendChild(el("td",null,[dateInput(a,"realizacao","Data de realização")]));
+    tr.appendChild(el("td",null,[dateInput(a,"conclusao","Conclusão do PDF")]));
+    info.list.forEach(function(r,i){
+      var cb=el("input",{type:"checkbox","aria-label":"Rev "+(i+1)+" feita"}); cb.checked=r.done; cb.disabled=!!busy[a.id]||!r.due;
+      cb.addEventListener("change",function(){ toggleRev(a,i,cb.checked); });
+      tr.appendChild(el("td",null,[el("label",{class:"rev "+r.st},[cb,el("span",{text:r.due?fmtBR(r.due):"–"})])]));
+    });
+    var pct=el("input",{type:"number",min:"0",max:"100",class:"pct","aria-label":"% de acertos no TEC"});
+    if(a.pct!=null&&a.pct!=="") pct.value=a.pct;
+    pct.addEventListener("change",function(){ savePct(a,pct.value); });
+    tr.appendChild(el("td",null,[pct]));
+    tr.appendChild(el("td",null,[statusChip(info)]));
+    tr.appendChild(el("td",null,[delBtn(function(){ return db.collection("aulas").doc(a.id).delete(); })]));
+    body.appendChild(tr);
+  });
+}
+
+function urgKey(a){
+  var i=revInfo(a);
+  if(i.pending) return [4,0];
+  if(!i.next) return [5,0];
+  var s=i.next.st, r= s==="late"?0 : s==="today"?1 : s==="soon"?2 : 3;
+  return [r, i.next.due?+i.next.due:0];
+}
+
+function renderAlerts(){
+  var box=document.getElementById("alertBanner"), badge=document.getElementById("revBadge");
+  var late=[],tod=[],soon=[];
+  aulas.forEach(function(a){ var i=revInfo(a); if(!i.next) return;
+    var it={a:a,n:i.next}; if(i.next.st==="late") late.push(it); else if(i.next.st==="today") tod.push(it); else if(i.next.st==="soon") soon.push(it); });
+  var pend=late.length+tod.length;
+  badge.hidden=!pend; badge.textContent=String(pend);
+  badge.className="badge"+(late.length?" late":"");
+  badge.setAttribute("aria-label",pend+(pend===1?" revisão pendente":" revisões pendentes"));
+  box.textContent="";
+  if(!pend && !soon.length){ box.hidden=true; return; }
+  box.hidden=false;
+  box.className="alert"+(late.length?" late":tod.length?" today":"");
+  var parts=[];
+  if(late.length) parts.push(late.length+(late.length===1?" atrasada":" atrasadas"));
+  if(tod.length) parts.push(tod.length+" para hoje");
+  if(soon.length) parts.push(soon.length+" nos próximos 3 dias");
+  box.appendChild(el("h3",{text:"Revisões: "+parts.join(" · ")}));
+  var show=late.concat(tod).sort(function(x,y){ return x.n.due-y.n.due; });
+  if(show.length){
+    var ul=el("ul"), max=6;
+    show.slice(0,max).forEach(function(it){
+      var d=it.n.due, lbl = it.n.st==="late" ? "venceu "+fmtBR(d) : "hoje";
+      ul.appendChild(el("li",null,[el("b",{text:(DISC[it.a.disc]||{n:it.a.disc}).n}),
+        " · "+(it.a.assunto||"")+" · Rev "+(it.n.i+1)+" ("+lbl+")"]));
+    });
+    if(show.length>max) ul.appendChild(el("li",{class:"meta",text:"e mais "+(show.length-max)}));
+    box.appendChild(ul);
+  }
+  var foot=el("div",{class:"meta"},[el("a",{href:"#revisoes",text:"Abrir revisões"})," · use «Ordenar: Urgência» para ver as atrasadas primeiro."]);
+  box.appendChild(foot);
+}
+
+function renderErros(){
+  var body=document.getElementById("erroBody"); body.textContent="";
+  var list=erros.slice().sort(function(x,y){ return String(y.semana).localeCompare(String(x.semana)); });
+  if(!list.length){
+    var msg = !db ? "Os registros ficam salvos quando a página está aberta no claude.ai com acesso aos dados." :
+      (!loadedE ? "Carregando…" : "Nenhum caderno registrado. No domingo, gere o caderno de erros da semana no TEC e anote aqui.");
+    body.appendChild(el("tr",null,[el("td",{colspan:"7",class:"empty",text:msg})])); return;
+  }
+  list.forEach(function(e){
+    var d=parseD(e.semana), p=e.pct;
+    var chip = (p==null||p==="") ? el("span",{class:"chip neutral",text:"a refazer"}) :
+      el("span",{class:"chip "+(p>=80?"ok":p>=60?"":"bad"),text:p+"%"});
+    body.appendChild(el("tr",null,[
+      el("td",{class:"num",text:d?fmtBR(d):"–"}),
+      el("td",{text:(DISC[e.disc]||{n:e.disc}).n}),
+      el("td",{class:"num",text:String(e.qtd!=null?e.qtd:"")}),
+      el("td",null,[chip]),
+      el("td",{text:e.caderno||""}),
+      el("td",{text:e.obs||""}),
+      el("td",null,[delBtn(function(){ return db.collection("erros").doc(e.id).delete(); })])
+    ]));
+  });
+}
+
+function delBtn(fn){
+  var b=el("button",{type:"button",class:"ghost",text:"Excluir"}), armed=false, timer=null;
+  b.addEventListener("click",function(){
+    if(!db) return;
+    if(!armed){ armed=true; b.textContent="Confirmar"; b.classList.add("danger"); timer=setTimeout(function(){ armed=false; b.textContent="Excluir"; b.classList.remove("danger"); },3000); return; }
+    clearTimeout(timer); b.disabled=true; fn().catch(function(){ b.disabled=false; b.textContent="Erro, tente de novo"; });
+  });
+  return b;
+}
+
+function setStatus(id,msg,err){ var s=document.getElementById(id); s.textContent=msg||""; s.className="status-line"+(err?" err":""); }
+function errMsg(e){ if(e&&e.code==="quota_exceeded") return "O espaço de registros acabou. Exclua linhas antigas e tente de novo."; if(e&&e.code==="invalid_argument") return "Sem permissão para salvar nesta página."; return "Não foi possível salvar agora. Tente de novo em instantes."; }
+
+function toggleRev(a,i,val){
+  if(!db||busy[a.id]) return;
+  var revs=(Array.isArray(a.revs)?a.revs.slice():[]); while(revs.length<5) revs.push(null);
+  revs[i]= val ? fmtISO(today()) : null;
+  busy[a.id]=true;
+  db.collection("aulas").doc(a.id).update({revs:revs})
+    .catch(function(e){ setStatus("aulaStatus",errMsg(e),true); })
+    .then(function(){ busy[a.id]=false; renderAulas(); });
+}
+function dateInput(a,field,label){
+  var inp=el("input",{type:"date",class:"dt","aria-label":label});
+  if(a[field]) inp.value=a[field];
+  inp.disabled=!!busy[a.id];
+  inp.addEventListener("change",function(){
+    var v=inp.value||null;
+    if(field==="realizacao"&&!v){ inp.value=a.realizacao||""; return; }
+    if(v===(a[field]||null)||!db||busy[a.id]) return;
+    var patch={}; patch[field]=v;
+    busy[a.id]=true;
+    db.collection("aulas").doc(a.id).update(patch)
+      .then(function(){ if(field==="conclusao"&&v) setStatus("aulaStatus","Conclusão salva. Primeira revisão em "+fmtBR(addDays(parseD(v),7))+"."); })
+      .catch(function(e){ setStatus("aulaStatus",errMsg(e),true); })
+      .then(function(){ busy[a.id]=false; renderAulas(); });
+  });
+  return inp;
+}
+function savePct(a,v){
+  if(!db||busy[a.id]) return;
+  var n = v===""?null:Math.max(0,Math.min(100,Math.round(+v)));
+  if(n===a.pct) return;
+  busy[a.id]=true;
+  db.collection("aulas").doc(a.id).update({pct:n})
+    .catch(function(e){ setStatus("aulaStatus",errMsg(e),true); })
+    .then(function(){ busy[a.id]=false; renderAulas(); });
+}
+
+document.getElementById("aulaFiltro").addEventListener("change",renderAulas);
+document.getElementById("aulaOrdem").addEventListener("change",renderAulas);
+
+document.getElementById("formAula").addEventListener("submit",function(ev){
+  ev.preventDefault(); if(!db){ setStatus("aulaStatus","Abra a página no claude.ai para salvar.",true); return; }
+  var disc=document.getElementById("aulaDisc").value, as=document.getElementById("aulaAssunto").value.trim(),
+      re=document.getElementById("aulaReal").value, dt=document.getElementById("aulaData").value||null;
+  if(!as||!parseD(re)) return;
+  if(dt&&!parseD(dt)) return;
+  var btn=document.getElementById("aulaBtn"); btn.disabled=true; setStatus("aulaStatus","Salvando…");
+  db.collection("aulas").add({disc:disc,assunto:as,realizacao:re,conclusao:dt,revs:[null,null,null,null,null],pct:null,criado:new Date().toISOString()})
+    .then(function(){ document.getElementById("aulaAssunto").value=""; document.getElementById("aulaData").value="";
+      setStatus("aulaStatus", dt ? "Aula adicionada. Primeira revisão em "+fmtBR(addDays(parseD(dt),7))+"." : "Aula adicionada como «Em andamento». Preencha a conclusão na tabela quando terminar o PDF."); })
+    .catch(function(e){ setStatus("aulaStatus",errMsg(e),true); })
+    .then(function(){ btn.disabled=false; });
+});
+
+document.getElementById("formErro").addEventListener("submit",function(ev){
+  ev.preventDefault(); if(!db){ setStatus("erroStatus","Abra a página no claude.ai para salvar.",true); return; }
+  var pv=document.getElementById("erroPct").value;
+  var rec={semana:document.getElementById("erroData").value,disc:document.getElementById("erroDisc").value,
+    qtd:Math.max(0,Math.round(+document.getElementById("erroQtd").value||0)),
+    pct: pv===""?null:Math.max(0,Math.min(100,Math.round(+pv))),
+    caderno:document.getElementById("erroCaderno").value.trim(),obs:document.getElementById("erroObs").value.trim(),criado:new Date().toISOString()};
+  if(!parseD(rec.semana)) return;
+  var btn=document.getElementById("erroBtn"); btn.disabled=true; setStatus("erroStatus","Salvando…");
+  db.collection("erros").add(rec)
+    .then(function(){ ["erroQtd","erroPct","erroCaderno","erroObs"].forEach(function(id){ document.getElementById(id).value=""; }); setStatus("erroStatus","Caderno registrado."); })
+    .catch(function(e){ setStatus("erroStatus",errMsg(e),true); })
+    .then(function(){ btn.disabled=false; });
+});
+
+renderAulas(); renderErros();
+
+/* ---------- Assuntos (checklist) ---------- */
+function slug(s){ return String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,60); }
+function fromD(name){ for(var i=0;i<D.length;i++) if(D[i].n===name) return D[i]; return {rows:[]}; }
+var CK_DEF=[
+  {k:"leg",n:"Legislação da PRF (CTB)",src:"Legislação da PRF (CTB)"},
+  {k:"pt",n:"Português",src:"Português"},
+  {k:"dc",n:"Direito Constitucional",src:"Direito Constitucional"},
+  {k:"da",n:"Direito Administrativo",src:"Direito Administrativo",
+    after:["Licitações e contratos (Lei 14.133/21)","Improbidade administrativa (Lei 8.429/92, com a Lei 14.230/21)"]},
+  {k:"rl",n:"Raciocínio Lógico + Matemática",src:"Raciocínio Lógico + Matemática",
+    before:["Sequências lógicas · caiu em 2018 (3 itens)","Projeções e representações bidimensionais · caiu em 2018 (3 itens)"],
+    after:["Lógica proposicional: conectivos, tabela-verdade e equivalências","Lógica de argumentação"]},
+  {k:"in",n:"Informática",src:"Informática"},
+  {k:"et",n:"Ética no Serviço Público",src:"Ética no Serviço Público",
+    before:["Código de Ética do Servidor (Decreto 1.171/94) · todos os itens de 2018"]},
+  {k:"arq",n:"Arquivologia",after:["Gestão de documentos","Teoria das três idades (ciclo vital)","Classificação e tabela de temporalidade","Protocolo: recebimento, registro e tramitação",
+    "Arquivamento e métodos de ordenação","Princípios arquivísticos (proveniência, organicidade)","Preservação e conservação","Gêneros e tipologia documental"]},
+  {k:"adm",n:"Noções de Administração",after:["Funções administrativas: planejar, organizar, dirigir e controlar","Gestão de pessoas","Gestão de materiais: compras, estoques e almoxarifado",
+    "Estruturas organizacionais","Liderança e motivação","Planejamento estratégico","Comunicação organizacional","Gestão da qualidade"]}
+];
+var CK=CK_DEF.map(function(d){
+  var items=[];
+  (d.before||[]).forEach(function(n){ items.push({n:n,p:null,tag:"Prioridade PRF"}); });
+  (d.src?fromD(d.src).rows:[]).forEach(function(r){ items.push({n:r[0],p:r[1]}); });
+  (d.after||[]).forEach(function(n){ items.push({n:n,p:null}); });
+  items.forEach(function(it){ it.id=d.k+"--"+slug(it.n); });
+  return {k:d.k,n:d.n,items:items};
+});
+var feitos={}, ckLoaded=false, ckBusy={};
+(function(){ var s=document.getElementById("ckDisc"); CK.forEach(function(d){ s.appendChild(el("option",{value:d.k,text:d.n})); }); })();
+function fmtPct(p){ return p===0.9?"<1%":(Math.round(p*10)/10).toString().replace(".",",")+"%"; }
+
+function renderChecklist(){
+  var box=document.getElementById("ckList"); box.textContent="";
+  var f=document.getElementById("ckDisc").value, hide=document.getElementById("ckHide").checked;
+  var tot=0,ok=0,covSum=0,covN=0;
+  CK.forEach(function(d){
+    var n=d.items.length, done=0, pTot=0, pDone=0;
+    d.items.forEach(function(it){ var isDone=!!feitos[it.id]; if(isDone) done++; if(it.p!=null){ pTot+=it.p; if(isDone) pDone+=it.p; } });
+    tot+=n; ok+=done;
+    var cov = pTot ? pDone/pTot*100 : null;
+    if(cov!=null){ covSum+=cov; covN++; }
+    if(f && f!==d.k) return;
+    var head=el("div",{class:"ck-head"},[el("h3",{text:d.n}),
+      el("span",{text:done+" de "+n+" assuntos"+(cov!=null?" · cobre "+Math.round(cov)+"% do que cai":" · sem estatística")})]);
+    var bar=el("div"); bar.style.width=(cov!=null?cov:(n?done/n*100:0))+"%";
+    var ul=el("ul",{class:"ck-list"}), rank=0, shown=0;
+    d.items.forEach(function(it){
+      if(it.p!=null) rank++;
+      var isDone=!!feitos[it.id];
+      if(hide&&isDone) return;
+      shown++;
+      var cb=el("input",{type:"checkbox",id:"ck-"+it.id}); cb.checked=isDone; cb.disabled=!db||!!ckBusy[it.id];
+      cb.addEventListener("change",function(){ toggleTopic(it.id,cb.checked); });
+      var right = it.p!=null ? el("span",{class:"pc",text:fmtPct(it.p)}) :
+        el("span",{class:"chip "+(it.tag?"":"neutral"),text:it.tag||"s/ estatística"});
+      var li=el("li",null,[el("label",{class:"ck-item"+(isDone?" done":""),for:"ck-"+it.id},[cb,
+        el("span",{class:"rk",text:it.p!=null?rank+"º":"–"}),el("span",{class:"nm",text:it.n}),right])]);
+      if(isDone&&feitos[it.id].data){ var dt=parseD(feitos[it.id].data); if(dt) li.appendChild(el("span",{class:"ck-when",text:"Concluído em "+fmtBR(dt)})); }
+      ul.appendChild(li);
+    });
+    var kids=[head,el("div",{class:"ck-prog"},[bar])];
+    kids.push(shown?ul:el("p",{class:"note",style:"margin:6px 0 0",text:"Todos os assuntos desta disciplina estão concluídos."}));
+    box.appendChild(el("div",{class:"panel"},kids));
+  });
+  var sm=document.getElementById("ckSummary"); sm.textContent="";
+  [["Assuntos concluídos",ok+" / "+tot,""],["Cobertura média",(covN?Math.round(covSum/covN):0)+"%","soon"],["Faltam",String(tot-ok),""]].forEach(function(s){
+    sm.appendChild(el("div",{class:"stat "+s[2]},[el("b",{text:s[1]}),el("span",{text:s[0]})])); });
+  if(!db) setStatus("ckStatus","As marcações ficam salvas quando a página está aberta no claude.ai com acesso aos dados.");
+  else if(!ckLoaded) setStatus("ckStatus","Carregando suas marcações…");
+}
+function toggleTopic(id,val){
+  if(!db||ckBusy[id]) return;
+  ckBusy[id]=true;
+  var ref=db.collection("assuntos").doc(id);
+  (val ? ref.set({feito:true,data:fmtISO(today())}) : ref.delete())
+    .catch(function(e){ setStatus("ckStatus",errMsg(e),true); })
+    .then(function(){ ckBusy[id]=false; renderChecklist(); });
+}
+document.getElementById("ckDisc").addEventListener("change",renderChecklist);
+document.getElementById("ckHide").addEventListener("change",renderChecklist);
+renderChecklist();
+
+function subscribe(name, set, flag, render, statusId){
+  var timer=setTimeout(function(){ setStatus(statusId,"Não consegui carregar seus registros ainda. Eles aparecem assim que a conexão voltar.",true); },10000);
+  db.collection(name).onSnapshot(function(snap){
+    set(snap.docs.map(function(d){ var o=Object.assign({},d.data()); o.id=d.id; return o; }));
+    if(!snap.metadata.fromCache){ clearTimeout(timer); flag(); if(document.getElementById(statusId).classList.contains("err")) setStatus(statusId,""); }
+    render();
+  },function(e){ clearTimeout(timer); flag(); setStatus(statusId,"Os registros não estão disponíveis nesta visualização.",true); render(); });
+}
+
+if(window.claude && typeof window.claude.use==="function"){
+  window.claude.use("db").then(function(d){
+    db=d||null;
+    if(!db){ renderAulas(); renderErros(); renderChecklist(); return; }
+    subscribe("assuntos",function(v){ feitos={}; v.forEach(function(o){ if(o.feito) feitos[o.id]=o; }); },function(){ckLoaded=true; setStatus("ckStatus","");},renderChecklist,"ckStatus");
+    subscribe("aulas",function(v){aulas=v;},function(){loadedA=true;},renderAulas,"aulaStatus");
+    subscribe("erros",function(v){erros=v;},function(){loadedE=true;},renderErros,"erroStatus");
+  }).catch(function(){ db=null; renderAulas(); renderErros(); });
+}
+})();
+</script>
+
+</body></html>

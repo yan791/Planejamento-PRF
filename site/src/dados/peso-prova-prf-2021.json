@@ -1,0 +1,75 @@
+{
+  "_doc": "Itens por disciplina na prova PRF 2021 (120 itens C/E). Fonte: Estratégia, Guia de Estudos PRF (out/2023). Profissão Policial dá números diferentes (Trânsito 30, Português 18). no_plano = disciplina do plano de Agente Administrativo",
+  "itens": [
+    {
+      "disciplina": "Legislação de Trânsito",
+      "itens": 40,
+      "no_plano": true
+    },
+    {
+      "disciplina": "Língua Portuguesa",
+      "itens": 20,
+      "no_plano": true
+    },
+    {
+      "disciplina": "Raciocínio Lógico-Matemático",
+      "itens": 8,
+      "no_plano": true
+    },
+    {
+      "disciplina": "Física",
+      "itens": 6,
+      "no_plano": false
+    },
+    {
+      "disciplina": "Direito Penal",
+      "itens": 6,
+      "no_plano": false
+    },
+    {
+      "disciplina": "Informática",
+      "itens": 6,
+      "no_plano": true
+    },
+    {
+      "disciplina": "Direitos Humanos e Cidadania",
+      "itens": 5,
+      "no_plano": false
+    },
+    {
+      "disciplina": "Direito Constitucional",
+      "itens": 5,
+      "no_plano": true
+    },
+    {
+      "disciplina": "Direito Administrativo",
+      "itens": 5,
+      "no_plano": true
+    },
+    {
+      "disciplina": "Legislação Especial",
+      "itens": 5,
+      "no_plano": false
+    },
+    {
+      "disciplina": "Direito Processual Penal",
+      "itens": 4,
+      "no_plano": false
+    },
+    {
+      "disciplina": "Ética no Serviço Público",
+      "itens": 4,
+      "no_plano": true
+    },
+    {
+      "disciplina": "Geopolítica",
+      "itens": 4,
+      "no_plano": false
+    },
+    {
+      "disciplina": "História da PRF",
+      "itens": 2,
+      "no_plano": false
+    }
+  ]
+}

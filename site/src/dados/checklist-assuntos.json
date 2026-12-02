@@ -1,0 +1,442 @@
+{
+  "_doc": "Ordem exibida na aba Assuntos. pct null = sem estatística. 'prioridade_prf' vem antes dos assuntos com estatística; os sem estatística vêm no fim",
+  "disciplinas": [
+    {
+      "chave": "leg",
+      "disciplina": "Legislação da PRF (CTB)",
+      "assuntos": [
+        {
+          "assunto": "Resoluções do CONTRAN",
+          "pct": 20.86
+        },
+        {
+          "assunto": "Infrações, penalidades e medidas administrativas",
+          "pct": 19.71
+        },
+        {
+          "assunto": "Normas gerais de circulação e conduta",
+          "pct": 15.43
+        },
+        {
+          "assunto": "Crimes de trânsito",
+          "pct": 13.14
+        },
+        {
+          "assunto": "Veículos: classificação, registro e licenciamento",
+          "pct": 6
+        },
+        {
+          "assunto": "Sistema Nacional de Trânsito",
+          "pct": 5.71
+        },
+        {
+          "assunto": "Habilitação",
+          "pct": 4.57
+        },
+        {
+          "assunto": "Processo administrativo do CTB",
+          "pct": 2.86
+        },
+        {
+          "assunto": "Cidadão e educação para o trânsito",
+          "pct": 2.57
+        },
+        {
+          "assunto": "Conceitos e definições (Anexo I)",
+          "pct": 2.29
+        },
+        {
+          "assunto": "Pedestres e veículos não motorizados",
+          "pct": 1.71
+        },
+        {
+          "assunto": "Escolares e motofrete",
+          "pct": 1.43
+        },
+        {
+          "assunto": "Sinalização (Anexo II)",
+          "pct": 1.14
+        },
+        {
+          "assunto": "Motoristas profissionais",
+          "pct": 1.14
+        },
+        {
+          "assunto": "Engenharia, fiscalização e policiamento",
+          "pct": 0.29
+        }
+      ]
+    },
+    {
+      "chave": "pt",
+      "disciplina": "Português",
+      "assuntos": [
+        {
+          "assunto": "Interpretação de textos",
+          "pct": 42.96
+        },
+        {
+          "assunto": "Pontuação (87% sobre vírgula)",
+          "pct": 11.47
+        },
+        {
+          "assunto": "Regência nominal e verbal",
+          "pct": 7.14
+        },
+        {
+          "assunto": "Classes e formação de palavras",
+          "pct": 7.04
+        },
+        {
+          "assunto": "Ortografia, acentuação e crase",
+          "pct": 7.04
+        },
+        {
+          "assunto": "Concordância e vozes verbais",
+          "pct": 5.53
+        },
+        {
+          "assunto": "Termos da oração",
+          "pct": 3.52
+        },
+        {
+          "assunto": "Tipologia textual",
+          "pct": 3.22
+        },
+        {
+          "assunto": "Coordenação e subordinação",
+          "pct": 3.12
+        },
+        {
+          "assunto": "Tempos e modos verbais",
+          "pct": 2.92
+        },
+        {
+          "assunto": "Palavras «se», «que» e «como»",
+          "pct": 2.41
+        },
+        {
+          "assunto": "Colocação pronominal",
+          "pct": 2.31
+        }
+      ]
+    },
+    {
+      "chave": "dc",
+      "disciplina": "Direito Constitucional",
+      "assuntos": [
+        {
+          "assunto": "Direitos e deveres individuais e coletivos; remédios",
+          "pct": 30.08
+        },
+        {
+          "assunto": "Defesa do Estado; segurança pública (art. 144); PRF",
+          "pct": 19.92
+        },
+        {
+          "assunto": "Ordem social",
+          "pct": 17.48
+        },
+        {
+          "assunto": "Poder Executivo",
+          "pct": 8.94
+        },
+        {
+          "assunto": "Reforma e emendas à Constituição",
+          "pct": 6.5
+        },
+        {
+          "assunto": "Poder constituinte",
+          "pct": 4.88
+        },
+        {
+          "assunto": "União: bens e competências (arts. 20 a 24)",
+          "pct": 4.47
+        },
+        {
+          "assunto": "Nacionalidade",
+          "pct": 3.66
+        },
+        {
+          "assunto": "Direitos políticos",
+          "pct": 3.66
+        },
+        {
+          "assunto": "Direitos sociais",
+          "pct": 0.9
+        }
+      ]
+    },
+    {
+      "chave": "da",
+      "disciplina": "Direito Administrativo",
+      "assuntos": [
+        {
+          "assunto": "Lei 8.112/90; cargo, emprego e função",
+          "pct": 25.45
+        },
+        {
+          "assunto": "Poderes administrativos; uso e abuso",
+          "pct": 20
+        },
+        {
+          "assunto": "Agentes públicos",
+          "pct": 13.64
+        },
+        {
+          "assunto": "Organização administrativa",
+          "pct": 12.73
+        },
+        {
+          "assunto": "Responsabilidade civil do Estado",
+          "pct": 8.64
+        },
+        {
+          "assunto": "Ato administrativo",
+          "pct": 6.82
+        },
+        {
+          "assunto": "Regime jurídico e princípios",
+          "pct": 5.45
+        },
+        {
+          "assunto": "Licitações e contratos (Lei 14.133/21)",
+          "pct": null,
+          "selo": "s/ estatística"
+        },
+        {
+          "assunto": "Improbidade administrativa (Lei 8.429/92, com a Lei 14.230/21)",
+          "pct": null,
+          "selo": "s/ estatística"
+        }
+      ]
+    },
+    {
+      "chave": "rl",
+      "disciplina": "Raciocínio Lógico + Matemática",
+      "assuntos": [
+        {
+          "assunto": "Sequências lógicas · caiu em 2018 (3 itens)",
+          "pct": null,
+          "selo": "Prioridade PRF"
+        },
+        {
+          "assunto": "Projeções e representações bidimensionais · caiu em 2018 (3 itens)",
+          "pct": null,
+          "selo": "Prioridade PRF"
+        },
+        {
+          "assunto": "Probabilidade e estatística",
+          "pct": 36
+        },
+        {
+          "assunto": "Contagem e análise combinatória",
+          "pct": 22
+        },
+        {
+          "assunto": "Geometria",
+          "pct": 12
+        },
+        {
+          "assunto": "Funções",
+          "pct": 12
+        },
+        {
+          "assunto": "Sequências, PA e PG",
+          "pct": 8
+        },
+        {
+          "assunto": "Aritmética básica",
+          "pct": 4
+        },
+        {
+          "assunto": "Teoria dos conjuntos",
+          "pct": 4
+        },
+        {
+          "assunto": "Sistemas lineares",
+          "pct": 2
+        },
+        {
+          "assunto": "Lógica proposicional: conectivos, tabela-verdade e equivalências",
+          "pct": null,
+          "selo": "s/ estatística"
+        },
+        {
+          "assunto": "Lógica de argumentação",
+          "pct": null,
+          "selo": "s/ estatística"
+        }
+      ]
+    },
+    {
+      "chave": "in",
+      "disciplina": "Informática",
+      "assuntos": [
+        {
+          "assunto": "Internet e intranet",
+          "pct": 25.94
+        },
+        {
+          "assunto": "Segurança (vírus, phishing) e nuvem",
+          "pct": 20.68
+        },
+        {
+          "assunto": "Windows",
+          "pct": 15.41
+        },
+        {
+          "assunto": "Busca, redes sociais e colaboração",
+          "pct": 13.53
+        },
+        {
+          "assunto": "Big data e inteligência artificial",
+          "pct": 10.15
+        },
+        {
+          "assunto": "Navegadores",
+          "pct": 6.77
+        },
+        {
+          "assunto": "Correio eletrônico",
+          "pct": 5.26
+        },
+        {
+          "assunto": "Acesso remoto, transferência, IoT",
+          "pct": 2.26
+        }
+      ]
+    },
+    {
+      "chave": "et",
+      "disciplina": "Ética no Serviço Público",
+      "assuntos": [
+        {
+          "assunto": "Código de Ética do Servidor (Decreto 1.171/94) · todos os itens de 2018",
+          "pct": null,
+          "selo": "Prioridade PRF"
+        },
+        {
+          "assunto": "Ética no setor público",
+          "pct": 36.6
+        },
+        {
+          "assunto": "Acesso à informação (Lei 12.527/11)",
+          "pct": 33.1
+        },
+        {
+          "assunto": "Teoria da ética",
+          "pct": 24.6
+        },
+        {
+          "assunto": "Decreto 6.029/07 (Sistema de Gestão da Ética)",
+          "pct": 4
+        },
+        {
+          "assunto": "Código de Conduta da Alta Administração",
+          "pct": 1.1
+        },
+        {
+          "assunto": "Conflito de interesses e nepotismo",
+          "pct": 0.6
+        },
+        {
+          "assunto": "Governança pública (Decreto 9.203/17)",
+          "pct": 0
+        }
+      ]
+    },
+    {
+      "chave": "arq",
+      "disciplina": "Arquivologia",
+      "assuntos": [
+        {
+          "assunto": "Gestão de documentos",
+          "pct": null,
+          "selo": "s/ estatística"
+        },
+        {
+          "assunto": "Teoria das três idades (ciclo vital)",
+          "pct": null,
+          "selo": "s/ estatística"
+        },
+        {
+          "assunto": "Classificação e tabela de temporalidade",
+          "pct": null,
+          "selo": "s/ estatística"
+        },
+        {
+          "assunto": "Protocolo: recebimento, registro e tramitação",
+          "pct": null,
+          "selo": "s/ estatística"
+        },
+        {
+          "assunto": "Arquivamento e métodos de ordenação",
+          "pct": null,
+          "selo": "s/ estatística"
+        },
+        {
+          "assunto": "Princípios arquivísticos (proveniência, organicidade)",
+          "pct": null,
+          "selo": "s/ estatística"
+        },
+        {
+          "assunto": "Preservação e conservação",
+          "pct": null,
+          "selo": "s/ estatística"
+        },
+        {
+          "assunto": "Gêneros e tipologia documental",
+          "pct": null,
+          "selo": "s/ estatística"
+        }
+      ]
+    },
+    {
+      "chave": "adm",
+      "disciplina": "Noções de Administração",
+      "assuntos": [
+        {
+          "assunto": "Funções administrativas: planejar, organizar, dirigir e controlar",
+          "pct": null,
+          "selo": "s/ estatística"
+        },
+        {
+          "assunto": "Gestão de pessoas",
+          "pct": null,
+          "selo": "s/ estatística"
+        },
+        {
+          "assunto": "Gestão de materiais: compras, estoques e almoxarifado",
+          "pct": null,
+          "selo": "s/ estatística"
+        },
+        {
+          "assunto": "Estruturas organizacionais",
+          "pct": null,
+          "selo": "s/ estatística"
+        },
+        {
+          "assunto": "Liderança e motivação",
+          "pct": null,
+          "selo": "s/ estatística"
+        },
+        {
+          "assunto": "Planejamento estratégico",
+          "pct": null,
+          "selo": "s/ estatística"
+        },
+        {
+          "assunto": "Comunicação organizacional",
+          "pct": null,
+          "selo": "s/ estatística"
+        },
+        {
+          "assunto": "Gestão da qualidade",
+          "pct": null,
+          "selo": "s/ estatística"
+        }
+      ]
+    }
+  ]
+}
